@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: web-demo-config
+data:
+  APP_ENV: "production-demo"
+  LOG_LEVEL: "info"
