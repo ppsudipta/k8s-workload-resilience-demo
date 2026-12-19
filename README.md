@@ -2,6 +2,18 @@
 
 Production-oriented reference architecture for resilient HTTP workloads: declarative rollout, resource isolation, readiness, availability and automated recovery exercises.
 
+## System overview
+
+```mermaid
+flowchart TD
+A[Service] --> B[Ready pods]
+C[Deployment] --> D[ReplicaSet]
+D --> B
+E[CPU autoscaler] --> C
+F[Disruption budget] --> G[Voluntary eviction checks]
+G --> B
+```
+
 ## Reliability controls
 - Two replicas, readiness-aware rolling updates, maxUnavailable=0.
 - Non-root Nginx, read-only root filesystem, dropped capabilities, seccomp and no mounted service-account token.
@@ -25,3 +37,7 @@ Inspect events, readiness and resource metrics. For a bad rollout, review the re
 CI is configured for an ephemeral cluster; status depends on the actual Actions run. No employer production cluster or measured availability is claimed.
 
 [Operations and release contract](docs/operations.md) · [Validation workflow](.github/workflows/validate.yml)
+
+## Decision record
+
+Require a ready replacement before removing an old replica. This preserves capacity during a normal rollout but needs headroom for the surge pod. A disruption budget alone cannot prevent a failed deployment.
