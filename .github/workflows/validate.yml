@@ -1,0 +1,23 @@
+name: Kubernetes rollout verification
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  resilience:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: helm/kind-action@v1
+      - run: kubectl create namespace resilience
+      - run: kubectl -n resilience apply -k .
+      - run: kubectl -n resilience rollout status deployment/web-demo --timeout=180s
+      - run: |
+          kubectl -n resilience port-forward svc/web-demo-svc 8080:80 > /tmp/forward.log 2>&1 &
+          curl --retry 15 --retry-connrefused --fail http://127.0.0.1:8080/
+      - run: |
+          kubectl -n resilience delete pod "$(kubectl -n resilience get pod -l app=web-demo -o jsonpath='{.items[0].metadata.name}')"
+          kubectl -n resilience rollout status deployment/web-demo --timeout=180s
+          kubectl -n resilience wait --for=condition=Ready pod -l app=web-demo --timeout=180s
+      - if: failure()
+        run: kubectl -n resilience get pods,events -o wide

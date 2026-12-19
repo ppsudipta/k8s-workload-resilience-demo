@@ -3,5 +3,5 @@ kind: ConfigMap
 metadata:
   name: web-demo-config
 data:
-  APP_ENV: "production-demo"
+  APP_ENV: "reference"
   LOG_LEVEL: "info"
