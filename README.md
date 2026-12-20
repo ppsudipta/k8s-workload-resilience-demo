@@ -1,5 +1,7 @@
 # Kubernetes Workload Resilience & Autoscaling
 
+[![CI](https://github.com/ppsudipta/kubernetes-workload-resilience/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/ppsudipta/kubernetes-workload-resilience/actions/workflows/validate.yml)
+
 Production-oriented reference architecture for resilient HTTP workloads: declarative rollout, resource isolation, readiness, availability and automated recovery exercises.
 
 ## System overview
